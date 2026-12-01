@@ -1,0 +1,35 @@
+services:
+  backend:
+    build: ./backend-python
+    container_name: telemetry-backend
+    env_file: [.env]
+    ports: ["${BACKEND_PORT:-8000}:8000"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  edge:
+    build: ./edge-java
+    container_name: telemetry-edge
+    environment:
+      EDGE_BACKEND_URL: ${EDGE_BACKEND_URL:-http://backend:8000}
+      EDGE_INTERVAL_MS: ${EDGE_INTERVAL_MS:-250}
+      EDGE_BATCH_SIZE: ${EDGE_BATCH_SIZE:-20}
+      EDGE_BUFFER_CAPACITY: ${EDGE_BUFFER_CAPACITY:-2000}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: nginx:1.27-alpine
+    container_name: telemetry-noc
+    volumes:
+      - "./frontend-web:/usr/share/nginx/html:ro"
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on: [backend]
+    restart: unless-stopped
