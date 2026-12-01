@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Reactive Telemetry AI Engine — real-time observability, anomaly detection and incident triage.">
+  <title>Reactive Telemetry AI Engine | NOC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#">
+      <span class="brand-mark">⌁</span>
+      <span>REACTIVE<span class="brand-sub">TELEMETRY AI ENGINE</span></span>
+    </a>
+
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+    <a class="nav-item" href="#incidents"><span>⚠</span> Incidents <span class="nav-count" id="navIncidentCount">0</span></a>
+    <a class="nav-item" href="#events"><span>⌁</span> Event stream</a>
+
+    <div class="sidebar-bottom">
+      <div class="system-card">
+        <span class="status-dot"></span>
+        <div><strong>Edge network</strong><small id="connectionLabel">Connecting to API…</small></div>
+      </div>
+      <div class="sidebar-foot">ENGINE <span>v1.0.0</span></div>
+    </div>
+  </aside>
+
+  <main class="main-content" id="overview">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">NETWORK OPERATIONS CENTER / LIVE MONITORING</div>
+        <h1>Telemetry overview</h1>
+      </div>
+      <div class="top-actions">
+        <span class="live-pill"><i></i> LIVE MONITORING</span>
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="Toggle navigation">☰</button>
+        <button class="icon-button" id="themeButton" aria-label="Toggle theme">◐</button>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <span class="pulse-dot"></span>
+        <span id="streamStatus">Initialising stream</span>
+        <span class="separator">/</span>
+        <span class="mono" id="lastUpdated">Waiting for events</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="api-label" for="apiBase">API endpoint</label>
+        <input class="api-input" id="apiBase" value="http://localhost:8000" spellcheck="false">
+        <button class="button button-primary" id="connectButton">Connect</button>
+        <button class="button button-quiet" id="pauseButton">Pause stream</button>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <div><div class="eyebrow">SYSTEM HEALTH</div><h2>Operational snapshot</h2></div>
+        <span class="subtle">Rolling live telemetry</span>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-top">EVENTS RECEIVED <span class="kpi-icon blue">⌁</span></div>
+          <div class="kpi-value" id="eventsTotal">0</div>
+          <div class="kpi-foot"><span class="trend-up">●</span> Incoming telemetry events</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">ACTIVE INCIDENTS <span class="kpi-icon orange">⚠</span></div>
+          <div class="kpi-value" id="incidentsTotal">0</div>
+          <div class="kpi-foot"><span class="trend-warn">●</span> Detected anomalies</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">STREAM SUBSCRIBERS <span class="kpi-icon green">⌘</span></div>
+          <div class="kpi-value" id="subscribersTotal">0</div>
+          <div class="kpi-foot"><span class="trend-neutral">●</span> Connected consumers</div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-top">AVERAGE VALUE <span class="kpi-icon violet">∿</span></div>
+          <div class="kpi-value" id="averageValue">0.0</div>
+          <div class="kpi-foot">Across recent telemetry samples</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <div><div class="eyebrow">SIGNAL INTELLIGENCE</div><h2>Live telemetry waveform</h2></div>
+        <div class="chart-controls">
+          <select id="metricFilter" aria-label="Filter metric">
+            <option value="all">All metrics</option>
+            <option value="cpu_usage">CPU usage</option>
+            <option value="memory_usage">Memory usage</option>
+            <option value="latency_ms">Latency</option>
+            <option value="temperature_c">Temperature</option>
+            <option value="packet_loss">Packet loss</option>
+          </select>
+          <span class="count-chip" id="sampleCount">0 samples</span>
+        </div>
+      </div>
+
+      <div class="panel chart-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">REAL-TIME SIGNAL</span><strong id="chartTitle">Telemetry signal · mixed metrics</strong><span class="panel-caption">Latest observations received from edge devices</span></div>
+          <div class="chart-legend"><span><i class="legend-line"></i> Signal</span></div>
+        </div>
+        <canvas id="telemetryChart" height="220" aria-label="Telemetry waveform chart"></canvas>
+        <div class="chart-axis"><span>OLDER SAMPLES</span><span>LIVE</span></div>
+      </div>
+    </section>
+
+    <section class="section-block lower-grid">
+      <article class="panel" id="incidents">
+        <div class="panel-heading">
+          <div><span class="eyebrow">AI DETECTION</span><strong>Incident intelligence</strong><span class="panel-caption">Detected anomalies and risk signals</span></div>
+          <span class="count-chip" id="incidentCount">0 detected</span>
+        </div>
+        <div class="incident-list" id="incidentList">
+          <div class="empty-state">No incidents detected. Monitoring live signals…</div>
+        </div>
+      </article>
+
+      <article class="panel" id="events">
+        <div class="panel-heading">
+          <div><span class="eyebrow">EDGE INGESTION</span><strong>Event stream</strong><span class="panel-caption">Latest telemetry observations</span></div>
+          <span class="count-chip" id="feedCount">0 shown</span>
+        </div>
+        <div class="feed-tools">
+          <input id="eventSearch" type="search" placeholder="Filter by device or metric…" aria-label="Search events">
+        </div>
+        <div class="event-feed" id="eventFeed">
+          <div class="empty-state">Waiting for incoming telemetry…</div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>REACTIVE TELEMETRY AI ENGINE <b>•</b> BUILT FOR OBSERVABILITY</span>
+      <span>JAVA EDGE <b>+</b> PYTHON AI CORE <b>+</b> WEB NOC</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="incidentModal" aria-hidden="true">
+    <section class="incident-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div><div class="eyebrow">INCIDENT INSPECTOR</div><h2 id="modalTitle">Incident details</h2></div>
+        <button class="icon-button" id="closeModal" aria-label="Close incident">×</button>
+      </div>
+      <div class="modal-content" id="incidentDetails">
+        <div class="empty-state">Select an incident to inspect.</div>
+      </div>
+      <div class="modal-actions">
+        <span class="subtle">AI-generated guidance is advisory; validate before remediation.</span>
+        <button class="button button-primary" id="triageButton">Generate AI triage</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
