@@ -1,4 +1,3 @@
-# Reactive Telemetry AI Engine
 
 ### Real-Time Observability • Edge Computing • AI Anomaly Detection • Intelligent Incident Response
 
